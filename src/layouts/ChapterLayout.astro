@@ -1,0 +1,93 @@
+---
+import Layout from '../components/layout/Layout.astro';
+import Sidebar from '../components/layout/Sidebar.astro';
+import Header from '../components/layout/Header.astro';
+
+interface Props {
+  title: string;
+  chapter: string;
+  freeUntil: 'free' | 'logged_in' | 'paid';
+}
+
+const { title, chapter, freeUntil } = Astro.props;
+---
+
+<Layout title={title}>
+  <div class="layout">
+    <Sidebar currentChapter={chapter} />
+
+    <main class="main">
+      <Header chapterTitle={title} />
+
+      <article class="content">
+        <slot />
+      </article>
+
+      <footer class="footer">
+        <div class="footer-content">
+          <p>© 2024 Make: Indie Maker Blueprint. All rights reserved.</p>
+          <p class="footer-note">
+            Built with <span class="heart">❤️</span> for indie makers worldwide
+          </p>
+        </div>
+      </footer>
+    </main>
+  </div>
+</Layout>
+
+<style>
+  .layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .main {
+    flex: 1;
+    margin-left: 280px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .content {
+    flex: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+
+  .footer {
+    border-top: 1px solid var(--color-border);
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .footer-content {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .footer p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+
+  .footer-note {
+    margin-top: 0.5rem !important;
+  }
+
+  .heart {
+    color: #ef4444;
+  }
+
+  @media (max-width: 768px) {
+    .main {
+      margin-left: 0;
+    }
+
+    .content {
+      padding: 2rem 1rem;
+    }
+  }
+</style>

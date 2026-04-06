@@ -1,0 +1,73 @@
+---
+interface Props {
+  chapter: string;
+}
+
+const { chapter } = Astro.props;
+---
+
+<div class="progress-container" data-chapter={chapter}>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+</div>
+
+<script define:vars={{ SCROLL_THRESHOLD: 10 }}>
+  const fill = document.getElementById('progress-fill');
+  const container = document.querySelector('.progress-container');
+
+  if (fill && container) {
+    const chapter = container.getAttribute('data-chapter');
+
+    let lastScroll = 0;
+    let maxScroll = 0;
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+
+      maxScroll = Math.max(maxScroll, progress);
+      fill.style.width = `${maxScroll}%`;
+
+      // Only fire events at certain thresholds
+      if (progress >= lastScroll + SCROLL_THRESHOLD) {
+        lastScroll = Math.floor(progress / SCROLL_THRESHOLD) * SCROLL_THRESHOLD;
+
+        // Dispatch custom event for analytics
+        window.dispatchEvent(new CustomEvent('scrollDepth', {
+          detail: { chapter, percent: lastScroll }
+        }));
+      }
+    });
+  }
+</script>
+
+<style>
+  .progress-container {
+    position: fixed;
+    top: 64px;
+    left: 280px;
+    right: 0;
+    z-index: 40;
+    padding: 0;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--color-border);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--color-accent);
+    width: 0;
+    transition: width 0.1s ease-out;
+  }
+
+  @media (max-width: 768px) {
+    .progress-container {
+      left: 0;
+    }
+  }
+</style>

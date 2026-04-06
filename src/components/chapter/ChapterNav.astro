@@ -1,0 +1,104 @@
+---
+interface Props {
+  currentChapter: string;
+}
+
+const { currentChapter } = Astro.props;
+
+const chapters = [
+  { id: 'foreword', title: 'Foreword', icon: '📜' },
+  { id: 'idea', title: 'Idea', icon: '💡' },
+  { id: 'build', title: 'Build', icon: '🛠' },
+  { id: 'launch', title: 'Launch', icon: '🚀' },
+  { id: 'grow', title: 'Grow', icon: '🌱' },
+  { id: 'monetize', title: 'Monetize', icon: '💰' },
+  { id: 'automate', title: 'Automate', icon: '🤖' },
+  { id: 'exit', title: 'Exit', icon: '🚪' },
+  { id: 'epilogue', title: 'Epilogue', icon: '🎬' },
+];
+
+const currentIndex = chapters.findIndex((c) => c.id === currentChapter);
+const prevChapter = currentIndex > 0 ? chapters[currentIndex - 1] : null;
+const nextChapter = currentIndex < chapters.length - 1 ? chapters[currentIndex + 1] : null;
+---
+
+<nav class="chapter-nav">
+  {prevChapter ? (
+    <a href={`/${prevChapter.id}`} class="nav-link prev">
+      <span class="nav-direction">← Previous</span>
+      <span class="nav-title">
+        <span class="nav-icon">{prevChapter.icon}</span>
+        {prevChapter.title}
+      </span>
+    </a>
+  ) : (
+    <div />
+  )}
+
+  {nextChapter ? (
+    <a href={`/${nextChapter.id}`} class="nav-link next">
+      <span class="nav-direction">Next →</span>
+      <span class="nav-title">
+        <span class="nav-icon">{nextChapter.icon}</span>
+        {nextChapter.title}
+      </span>
+    </a>
+  ) : (
+    <div />
+  )}
+</nav>
+
+<style>
+  .chapter-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-decoration: none;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    transition: background 0.2s;
+    max-width: 200px;
+  }
+
+  .nav-link:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .nav-link.next {
+    text-align: right;
+    margin-left: auto;
+  }
+
+  .nav-direction {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .nav-link.next .nav-title {
+    justify-content: flex-end;
+  }
+
+  .nav-icon {
+    font-size: 1.25rem;
+  }
+</style>

@@ -1,0 +1,223 @@
+---
+import Layout from '../components/layout/Layout.astro';
+import Sidebar from '../components/layout/Sidebar.astro';
+import { BOOK_PRICE_DISPLAY } from '../lib/constants';
+---
+
+<Layout title="Checkout">
+  <div class="layout">
+    <Sidebar />
+
+    <main class="main">
+      <section class="checkout">
+        <div class="checkout-content">
+          <h1>Complete Your Purchase</h1>
+
+          <div class="product-card">
+            <div class="product-info">
+              <span class="product-icon">📖</span>
+              <div>
+                <h2>Make: Indie Maker Blueprint</h2>
+                <p>Lifetime access + All future updates</p>
+              </div>
+            </div>
+            <div class="product-price">{BOOK_PRICE_DISPLAY}</div>
+          </div>
+
+          <div class="features">
+            <div class="feature">
+              <span class="check">✓</span>
+              <span>Complete 8-chapter book</span>
+            </div>
+            <div class="feature">
+              <span class="check">✓</span>
+              <span>All future updates</span>
+            </div>
+            <div class="feature">
+              <span class="check">✓</span>
+              <span>Permanent PDF backup</span>
+            </div>
+            <div class="feature">
+              <span class="check">✓</span>
+              <span>Premium Monetize chapter</span>
+            </div>
+          </div>
+
+          <div class="guarantee">
+            <span class="shield">🛡️</span>
+            <span>30-day money-back guarantee. No questions asked.</span>
+          </div>
+
+          <button id="checkout-btn" class="btn-primary">
+            Pay {BOOK_PRICE_DISPLAY} Now
+          </button>
+
+          <p class="secure">
+            <span class="lock">🔒</span>
+            Secure payment powered by Stripe
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+</Layout>
+
+<script>
+  import { BOOK_PRICE_DISPLAY } from '../lib/constants';
+
+  const btn = document.getElementById('checkout-btn');
+
+  if (btn) {
+    btn.addEventListener('click', async () => {
+      btn.textContent = 'Redirecting to Stripe...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ priceId: 'price_make_book_lifetime' }),
+        });
+
+        const { url, error } = await res.json();
+
+        if (url) {
+          window.location.href = url;
+        } else if (error) {
+          alert('Checkout error: ' + error);
+          btn.textContent = `Pay ${BOOK_PRICE_DISPLAY} Now`;
+          btn.disabled = false;
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Something went wrong. Please try again.');
+        btn.textContent = `Pay ${BOOK_PRICE_DISPLAY} Now`;
+        btn.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .main {
+    flex: 1;
+    margin-left: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .checkout {
+    padding: 4rem 2rem;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .checkout-content {
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 2rem;
+  }
+
+  .product-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .product-info {
+    display: flex;
+    gap: 1rem;
+    text-align: left;
+  }
+
+  .product-icon {
+    font-size: 2rem;
+  }
+
+  .product-info h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .product-info p {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    margin: 0.25rem 0 0;
+  }
+
+  .product-price {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .features {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    text-align: left;
+  }
+
+  .feature {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .check {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .guarantee {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: rgba(34, 197, 94, 0.1);
+    border-radius: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1.125rem;
+  }
+
+  .secure {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+
+  .lock {
+    font-size: 1rem;
+  }
+
+  @media (max-width: 768px) {
+    .main {
+      margin-left: 0;
+    }
+  }
+</style>

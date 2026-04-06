@@ -1,0 +1,174 @@
+---
+import { BOOK_PRICE_DISPLAY } from '../../lib/constants';
+
+interface Props {
+  currentChapter?: string;
+}
+
+const { currentChapter } = Astro.props;
+
+const chapters = [
+  { id: 'foreword', title: 'Foreword', icon: '📜', freeUntil: 'free' },
+  { id: 'idea', title: 'Idea', icon: '💡', freeUntil: 'free' },
+  { id: 'build', title: 'Build', icon: '🛠', freeUntil: 'logged_in' },
+  { id: 'launch', title: 'Launch', icon: '🚀', freeUntil: 'logged_in' },
+  { id: 'grow', title: 'Grow', icon: '🌱', freeUntil: 'logged_in' },
+  { id: 'monetize', title: 'Monetize', icon: '💰', freeUntil: 'paid' },
+  { id: 'automate', title: 'Automate', icon: '🤖', freeUntil: 'paid' },
+  { id: 'exit', title: 'Exit', icon: '🚪', freeUntil: 'paid' },
+  { id: 'epilogue', title: 'Epilogue', icon: '🎬', freeUntil: 'paid' },
+];
+---
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <a href="/" class="logo">
+      <span class="logo-icon">📖</span>
+      <span class="logo-text">Make</span>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav">
+    {chapters.map((chapter) => (
+      <a
+        href={`/${chapter.id}`}
+        class:list={[
+          'nav-item',
+          { active: currentChapter === chapter.id },
+          { locked: chapter.freeUntil === 'paid' },
+        ]}
+      >
+        <span class="nav-icon">{chapter.icon}</span>
+        <span class="nav-title">{chapter.title}</span>
+        {chapter.freeUntil === 'paid' && <span class="lock-icon">🔒</span>}
+      </a>
+    ))}
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="/login" class="login-btn">Sign In</a>
+    <a href="/#pricing" class="buy-btn">Buy {BOOK_PRICE_DISPLAY}</a>
+  </div>
+</aside>
+
+<style>
+  .sidebar {
+    width: 280px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    background: var(--color-bg);
+    border-right: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    z-index: 100;
+  }
+
+  .sidebar-header {
+    margin-bottom: 2rem;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  .logo-icon {
+    font-size: 1.5rem;
+  }
+
+  .logo-text {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow-y: auto;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    color: var(--color-text-muted);
+    transition: all 0.2s;
+  }
+
+  .nav-item:hover {
+    background: var(--color-border);
+    color: var(--color-text);
+  }
+
+  .nav-item.active {
+    background: var(--color-accent);
+    color: black;
+    font-weight: 600;
+  }
+
+  .nav-item.locked {
+    opacity: 0.6;
+  }
+
+  .nav-icon {
+    font-size: 1.125rem;
+  }
+
+  .nav-title {
+    font-size: 0.9375rem;
+  }
+
+  .lock-icon {
+    margin-left: auto;
+    font-size: 0.875rem;
+  }
+
+  .sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .login-btn,
+  .buy-btn {
+    display: block;
+    text-align: center;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .login-btn {
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+  }
+
+  .login-btn:hover {
+    border-color: var(--color-text);
+  }
+
+  .buy-btn {
+    background: var(--color-accent);
+    color: black;
+  }
+
+  .buy-btn:hover {
+    background: var(--color-accent-hover);
+  }
+</style>
